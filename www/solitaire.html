@@ -45,7 +45,7 @@ button{background:linear-gradient(180deg,#4CAF50,#45a049);color:#fff;border:none
 .game-over button{margin-top:20px;padding:15px 30px;font-size:18px}
 @media(max-width:768px){.nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(0,0,0,0.9);padding:20px;flex-direction:column}.nav-links a{padding:12px 20px}.nav-toggle{display:block}.main-nav{flex-wrap:wrap}.top-area{flex-direction:column;align-items:center}.card{width:70px;height:100px}.stock,.waste,.foundation{width:70px;height:100px}}
 </style>
-</head>
+<style>.rotate-hint{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#1a1a2e;z-index:9999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}.rotate-hint .icon{font-size:60px;animation:spin 2s ease-in-out infinite}.rotate-hint p{font-size:18px;margin-top:15px;color:rgba(255,255,255,0.8)}@keyframes spin{0%{transform:rotate(0deg)}50%{transform:rotate(90deg)}100%{transform:rotate(0deg)}}@media(max-width:600px) and (orientation:portrait){.rotate-hint{display:flex}}</style></head>
 <body>
 ${getNavHTML('/solitaire')}
 <div class="game-container">
