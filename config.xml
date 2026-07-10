@@ -1,16 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.games.classic" version="1.1.0" xmlns="http://www.w3.org/ns/widgets">
-    <name>经典游戏合集</name>
-    <description>经典游戏合集</description>
-    <content src="index.html" />
-    <allow-intent href="http://*/*" />
-    <allow-intent href="https://*/*" />
-    <access origin="*" />
+<widget id="com.classicgames.spider" version="1.0.0" xmlns="http://www.w3.org/ns/widgets">
+  <name>蜘蛛纸牌</name>
+  <description>经典蜘蛛纸牌游戏</description>
+  <content src="index.html" />
+  <allow-navigation href="*" />
+  <access origin="*" />
+  <allow-intent href="http://*/*" />
+  <allow-intent href="https://*/*" />
+  <platform name="android">
     <preference name="Orientation" value="landscape" />
     <preference name="Fullscreen" value="true" />
-    <preference name="WebViewBounce" value="false" />
-    <preference name="DisallowOverscroll" value="true" />
-    <platform name="android">
-        <preference name="AndroidInsecureFileModeEnabled" value="true" />
-    </platform>
+  </platform>
 </widget>
