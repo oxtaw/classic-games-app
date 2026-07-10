@@ -2,60 +2,54 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>扫雷</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#2c3e50,#34495e);min-height:100vh;display:flex;flex-direction:column;align-items:center;color:#fff}
-.main-nav{width:100%;display:flex;align-items:center;justify-content:space-between;padding:15px 30px;background:rgba(0,0,0,0.3)}
-.nav-brand{font-size:24px;font-weight:bold}
-.nav-links{display:flex;gap:10px;flex-wrap:wrap}
-.nav-links a{color:#fff;text-decoration:none;padding:8px 16px;border-radius:20px;transition:all .3s;font-size:14px}
-.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,0.2)}
-.nav-toggle{display:none;background:none;border:none;color:#fff;font-size:24px;cursor:pointer}
-.game-wrapper{margin-top:30px;text-align:center}
-.header{display:flex;gap:20px;align-items:center;margin-bottom:20px;justify-content:center;flex-wrap:wrap}
-.info{background:rgba(0,0,0,0.3);padding:10px 20px;border-radius:8px;font-size:20px;min-width:80px}
-select{padding:8px 15px;border-radius:5px;border:none;font-size:14px}
-button{background:#4CAF50;color:#fff;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;font-size:16px}
-#board{display:inline-grid;gap:2px;background:#555;padding:5px;border-radius:5px;margin-top:10px}
-.cell{width:35px;height:35px;background:#bbb;border:none;font-size:16px;font-weight:bold;cursor:pointer;border-radius:3px;display:flex;align-items:center;justify-content:center}
-.cell:active{background:#999}
-.cell.revealed{background:#ddd;cursor:default}
-.cell[data-n="1"]{color:#0000ff}
-.cell[data-n="2"]{color:#008000}
-.cell[data-n="3"]{color:#ff0000}
-.cell[data-n="4"]{color:#000080}
-.cell[data-n="5"]{color:#800000}
-.cell[data-n="6"]{color:#008080}
-.cell[data-n="7"]{color:#000}
-.cell[data-n="8"]{color:#808080}
-.cell.mine{background:#e74c3c}
-.cell.flagged::after{content:'🚩'}
-#message{margin-top:20px;font-size:24px}
-@media(max-width:768px){.nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(0,0,0,0.9);padding:20px;flex-direction:column}.nav-links a{padding:12px 20px}.nav-toggle{display:block}.cell{width:30px;height:30px;font-size:14px}}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#455a64,#546e7a);height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.top-bar{background:rgba(0,0,0,0.5);padding:6px 12px;display:flex;align-items:center;justify-content:space-between;width:100%;flex-shrink:0}
+.top-bar a{color:#fff;text-decoration:none;font-size:13px;padding:4px 10px;background:rgba(255,255,255,0.15);border-radius:12px}
+.top-bar span{color:#fff;font-size:14px;font-weight:bold}
+.header{display:flex;justify-content:space-between;align-items:center;padding:8px;width:100%;max-width:400px;color:#fff;flex-shrink:0}
+button{background:#607D8B;color:#fff;border:none;padding:6px 14px;border-radius:5px;cursor:pointer;font-size:14px}
+.stats{font-size:15px}
+#board-container{flex:1;display:flex;justify-content:center;align-items:flex-start;padding-top:10px;overflow:auto}
+#board{display:grid;gap:2px}
+.cell{width:32px;height:32px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;cursor:pointer;touch-action:manipulation}
+.cell.hidden{background:#78909C}
+.cell.revealed{background:#ECEFF1}
+.cell.mine{background:#F44336}
+.cell.flagged{background:#FFC107}
+.n1{color:#1565C0}.n2{color:#2E7D32}.n3{color:#C62828}.n4{color:#6A1B9A}.n5{color:#E65100}.n6{color:#00838F}.n7{color:#37474F}.n8{color:#546E7A}
+.game-over{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;justify-content:center;align-items:center;z-index:1000}
+.game-over.active{display:flex}
+.game-over-content{background:#fff;padding:30px;border-radius:15px;text-align:center}
+.game-over h2{margin-bottom:15px;font-size:28px}
+.game-over button{margin-top:15px;padding:12px 24px;font-size:16px}
+.mode-btn{background:#455A64;color:#fff;border:2px solid #fff;padding:6px 12px;border-radius:5px;cursor:pointer;font-size:12px}
+.mode-btn.active{background:#fff;color:#455A64}
+.modes{display:flex;gap:6px;margin-top:8px}
 </style>
-<style>.rotate-hint{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#1a1a2e;z-index:9999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}.rotate-hint .icon{font-size:60px;animation:spin 2s ease-in-out infinite}.rotate-hint p{font-size:18px;margin-top:15px;color:rgba(255,255,255,0.8)}@keyframes spin{0%{transform:rotate(0deg)}50%{transform:rotate(90deg)}100%{transform:rotate(0deg)}}@media(max-width:600px) and (orientation:portrait){.rotate-hint{display:flex}}</style></head>
+</head>
 <body>
-${getNavHTML('/minesweeper')}
-<div class="game-wrapper">
-<h1>💣 扫雷</h1>
-<div class="header">
-<select id="diff" onchange="ms.newGame()">
-<option value="easy">简单 (9×9, 10雷)</option>
-<option value="medium">中等 (16×16, 40雷)</option>
-<option value="hard">困难 (30×16, 99雷)</option>
-</select>
-<button onclick="ms.newGame()">新游戏</button>
-<div class="info">💣 <span id="mines">10</span></div>
-<div class="info">⏱️ <span id="time">0</span></div>
-</div>
-<div id="board"></div>
-<p id="message"></p>
-</div>
+<div class="top-bar"><a href="index.html">← 返回</a><span>💣 扫雷</span></div>
+<div class="header"><button id="new-game-btn">新游戏</button><div class="modes"><button class="mode-btn active" data-mode="easy">简单</button><button class="mode-btn" data-mode="medium">中等</button><button class="mode-btn" data-mode="hard">困难</button></div><div class="stats">💣<span id="mines">10</span> | 🚩<span id="flags">0</span></div></div>
+<div id="board-container"><div id="board"></div></div>
+<div class="game-over" id="game-over"><div class="game-over-content" id="game-over-content"><h2 id="go-title">游戏结束!</h2><button id="play-again-btn">再来一局</button></div></div>
 <script>
-class Minesweeper{constructor(){this.newGame();setInterval(()=>{if(this.running)this.time++},1000)}newGame(){const diff=document.getElementById('diff').value;const cfg={easy:{rows:9,cols:9,mine:10},medium:{rows:16,cols:16,mine:40},hard:{rows:16,cols:30,mine:99}}[diff];this.rows=cfg.rows;this.cols=cfg.cols;this.mineCount=cfg.mine;this.board=[];this.revealed=[];this.flagged=[];this.over=false;this.won=false;this.running=false;this.time=0;this.firstClick=true;for(let r=0;r<this.rows;r++){this.board[r]=Array(this.cols).fill(0);this.revealed[r]=Array(this.cols).fill(false);this.flagged[r]=Array(this.cols).fill(false)}this.placeMines();this.render();document.getElementById('mines').textContent=this.mineCount;document.getElementById('time').textContent='0';document.getElementById('message').textContent=''}placeMines(){let placed=0;while(placed<this.mineCount){const r=Math.floor(Math.random()*this.rows);const c=Math.floor(Math.random()*this.cols);if(this.board[r][c]!==-1){this.board[r][c]=-1;placed++}}for(let r=0;r<this.rows;r++)for(let c=0;c<this.cols;c++){if(this.board[r][c]===-1)continue;let count=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<this.rows&&nc>=0&&nc<this.cols&&this.board[nr][nc]===-1)count++}this.board[r][c]=count}}render(){const el=document.getElementById('board');el.innerHTML='';el.style.gridTemplateColumns='repeat('+this.cols+',35px)';for(let r=0;r<this.rows;r++)for(let c=0;c<this.cols;c++){const cell=document.createElement('button');cell.className='cell';cell.dataset.r=r;cell.dataset.c=c;if(this.revealed[r][c]){cell.classList.add('revealed');if(this.board[r][c]===-1){cell.classList.add('mine');cell.textContent='💣'}else if(this.board[r][c]>0){cell.textContent=this.board[r][c];cell.dataset.n=this.board[r][c]}}else if(this.flagged[r][c]){cell.classList.add('flagged')}cell.addEventListener('click',()=>this.reveal(r,c));cell.addEventListener('contextmenu',e=>{e.preventDefault();this.toggleFlag(r,c)});let lt;cell.addEventListener('touchstart',()=>{lt=setTimeout(()=>{this.toggleFlag(r,c);lt=null},500)});cell.addEventListener('touchend',()=>{if(lt)clearTimeout(lt)});cell.addEventListener('touchmove',()=>{if(lt)clearTimeout(lt)});el.appendChild(cell)}}reveal(r,c){if(this.over||this.revealed[r][c]||this.flagged[r][c])return;if(this.firstClick){this.firstClick=false;this.running=true}this.revealed[r][c]=true;if(this.board[r][c]===-1){this.over=true;this.running=false;this.revealAll();document.getElementById('message').textContent='💥 游戏结束！';return}if(this.board[r][c]===0){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<this.rows&&nc>=0&&nc<this.cols)this.reveal(nr,nc)}}this.render();this.checkWin()}toggleFlag(r,c){if(this.over||this.revealed[r][c])return;this.flagged[r][c]=!this.flagged[r][c];const flags=this.flagged.flat().filter(f=>f).length;document.getElementById('mines').textContent=this.mineCount-flags;this.render()}revealAll(){for(let r=0;r<this.rows;r++)for(let c=0;c<this.cols;c++)this.revealed[r][c]=true;this.render()}checkWin(){let unrevealed=0;for(let r=0;r<this.rows;r++)for(let c=0;c<this.cols;c++)if(!this.revealed[r][c])unrevealed++;if(unrevealed===this.mineCount){this.over=true;this.won=true;this.running=false;document.getElementById('message').textContent='🎉 恭喜通关！用时 '+this.time+' 秒'}}}
-const ms=new Minesweeper();
+const MODES={easy:{rows:9,cols:9,mines:10},medium:{rows:12,cols:12,mines:25},hard:{rows:14,cols:14,mines:40}};
+let mode='easy',board,revealed,flagged,mines,flagCount,gameOver,firstClick;
+
+function init(){const m=MODES[mode];board=Array.from({length:m.rows},()=>Array(m.cols).fill(0));revealed=Array.from({length:m.rows},()=>Array(m.cols).fill(false));flagged=Array.from({length:m.rows},()=>Array(m.cols).fill(false));mines=m.mines;flagCount=0;gameOver=false;firstClick=true;document.getElementById('mines').textContent=mines;document.getElementById('flags').textContent=0;document.getElementById('game-over').classList.remove('active');render()}
+function placeMines(safeR,safeC){const m=MODES[mode];let placed=0;while(placed<mines){const r=Math.floor(Math.random()*m.rows),c=Math.floor(Math.random()*m.cols);if(board[r][c]===-1||Math.abs(r-safeR)<=1&&Math.abs(c-safeC)<=1)continue;board[r][c]=-1;placed++}for(let r=0;r<m.rows;r++)for(let c=0;c<m.cols;c++){if(board[r][c]===-1)continue;let cnt=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<m.rows&&nc>=0&&nc<m.cols&&board[nr][nc]===-1)cnt++}board[r][c]=cnt}}
+function reveal(r,c){const m=MODES[mode];if(r<0||r>=m.rows||c<0||c>=m.cols||revealed[r][c]||flagged[r][c])return;revealed[r][c]=true;if(board[r][c]===-1){gameOver=true;document.getElementById('go-title').textContent='💥 游戏结束!';document.getElementById('go-title').style.color='#F44336';document.getElementById('game-over').classList.add('active');return}if(board[r][c]===0){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)reveal(r+dr,c+dc)}checkWin()}
+function checkWin(){const m=MODES[mode];let unrevealed=0;for(let r=0;r<m.rows;r++)for(let c=0;c<m.cols;c++)if(!revealed[r][c])unrevealed++;if(unrevealed===mines){gameOver=true;document.getElementById('go-title').textContent='🎉 恭喜通关!';document.getElementById('go-title').style.color='#4CAF50';document.getElementById('game-over').classList.add('active')}}
+function render(){const m=MODES[mode];const el=document.getElementById('board');el.innerHTML='';el.style.gridTemplateColumns=`repeat(${m.cols},32px)`;el.style.gridTemplateRows=`repeat(${m.rows},32px)`;for(let r=0;r<m.rows;r++)for(let c=0;c<m.cols;c++){const cell=document.createElement('div');cell.className='cell';if(revealed[r][c]){cell.classList.add('revealed');if(board[r][c]===-1){cell.classList.add('mine');cell.textContent='💣'}else if(board[r][c]>0){cell.classList.add('n'+board[r][c]);cell.textContent=board[r][c]}}else{cell.classList.add('hidden');if(flagged[r][c])cell.textContent='🚩';cell.addEventListener('click',()=>{if(gameOver||flagged[r][c])return;if(firstClick){firstClick=false;placeMines(r,c)}reveal(r,c);render()});cell.addEventListener('contextmenu',e=>{e.preventDefault();if(gameOver||revealed[r][c])return;flagged[r][c]=!flagged[r][c];flagCount+=flagged[r][c]?1:-1;document.getElementById('flags').textContent=flagCount;render()});let longPress;cell.addEventListener('touchstart',e=>{longPress=setTimeout(()=>{e.preventDefault();if(gameOver||revealed[r][c])return;flagged[r][c]=!flagged[r][c];flagCount+=flagged[r][c]?1:-1;document.getElementById('flags').textContent=flagCount;render()},500)},{passive:false});cell.addEventListener('touchend',()=>clearTimeout(longPress));cell.addEventListener('touchmove',()=>clearTimeout(longPress))}el.appendChild(cell)}}
+
+document.getElementById('new-game-btn').addEventListener('click',init);
+document.getElementById('play-again-btn').addEventListener('click',init);
+document.querySelectorAll('.mode-btn').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');mode=btn.dataset.mode;init()})});
+init();
 </script>
 </body>
 </html>

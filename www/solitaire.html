@@ -2,60 +2,64 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>纸牌接龙</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#1b5e20,#2e7d32);min-height:100vh}
-.main-nav{display:flex;align-items:center;justify-content:space-between;padding:15px 30px;background:rgba(0,0,0,0.3);position:sticky;top:0;z-index:100}
-.nav-brand{font-size:24px;font-weight:bold;color:#fff}
-.nav-links{display:flex;gap:10px;flex-wrap:wrap}
-.nav-links a{color:#fff;text-decoration:none;padding:8px 16px;border-radius:20px;transition:all .3s;font-size:14px}
-.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,0.2)}
-.nav-toggle{display:none;background:none;border:none;color:#fff;font-size:24px;cursor:pointer}
-.game-container{max-width:1200px;margin:0 auto;padding:20px}
-.game-header{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.3);padding:15px 25px;border-radius:10px;margin-bottom:20px;color:#fff}
-.game-controls{display:flex;align-items:center;gap:20px}
-button{background:linear-gradient(180deg,#4CAF50,#45a049);color:#fff;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;font-size:16px}
-.stats{display:flex;gap:20px;font-size:18px}
-.top-area{display:flex;gap:40px;margin-bottom:30px;justify-content:space-between;flex-wrap:wrap}
-.stock-waste{display:flex;gap:20px;align-items:flex-start}
-.stock{width:90px;height:130px;background:linear-gradient(135deg,#1565C0,#0D47A1);border-radius:8px;border:3px solid #fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px}
-.stock:empty::after{content:'↻';font-size:40px;opacity:0.3}
-.waste{width:90px;height:130px}
-.foundations{display:flex;gap:15px}
-.foundation{width:90px;height:130px;border:2px dashed rgba(255,255,255,0.3);border-radius:8px}
-.tableau{display:flex;gap:15px;justify-content:space-around;flex-wrap:wrap}
-.tableau-column{display:flex;flex-direction:column;align-items:center;min-width:90px}
-.tableau-column .card{margin-top:-90px}
-.tableau-column .card:first-child{margin-top:0}
-.card{width:90px;height:130px;background:#fff;border-radius:8px;border:2px solid #333;position:relative;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;padding:5px 8px;box-shadow:2px 2px 5px rgba(0,0,0,0.3)}
-.card.selected{box-shadow:0 0 0 3px #FFD700}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#1b5e20,#2e7d32);height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column}
+.top-bar{background:rgba(0,0,0,0.5);padding:6px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.top-bar a{color:#fff;text-decoration:none;font-size:13px;padding:4px 10px;background:rgba(255,255,255,0.15);border-radius:12px}
+.top-bar span{color:#fff;font-size:14px;font-weight:bold}
+.header{display:flex;justify-content:space-between;align-items:center;padding:8px 15px;color:#fff;flex-shrink:0}
+button{background:#4CAF50;color:#fff;border:none;padding:6px 14px;border-radius:5px;cursor:pointer;font-size:14px}
+.stats{font-size:15px}
+.top-area{display:flex;gap:15px;padding:5px 15px;flex-shrink:0;justify-content:space-between}
+.stock{width:52px;height:72px;background:linear-gradient(135deg,#1565C0,#0D47A1);border-radius:6px;border:2px solid #fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+.foundations{display:flex;gap:8px}
+.found{width:52px;height:72px;border:2px dashed rgba(255,255,255,0.3);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;color:rgba(255,255,255,0.3)}
+.tableau-area{display:flex;flex:1;padding:5px 10px;gap:6px;justify-content:center;overflow:hidden}
+.tableau-col{display:flex;flex-direction:column;align-items:center;flex:1;max-width:80px}
+.card{width:52px;height:72px;background:#fff;border-radius:6px;border:1.5px solid #333;position:relative;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;padding:3px 4px;box-shadow:1px 1px 3px rgba(0,0,0,0.2);touch-action:manipulation;flex-shrink:0}
+.card.selected{box-shadow:0 0 0 2px #FFD700}
 .card.face-down{background:linear-gradient(135deg,#3f51b5,#1a237e)}
-.card.face-down::after{content:'🂠';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:40px;opacity:0.5}
+.card.face-down::after{content:'🂠';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;opacity:0.5}
 .card.hearts,.card.diamonds{color:#e74c3c}
 .card.clubs,.card.spades{color:#2c3e50}
-.card-corner{display:flex;flex-direction:column;align-items:center;font-weight:bold}
+.card-corner{display:flex;flex-direction:column;align-items:center;font-weight:bold;font-size:10px}
 .card-corner.bottom{align-self:flex-end;transform:rotate(180deg)}
-.card-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:32px}
+.card-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px}
+.tableau-col .card{margin-top:-50px}
+.tableau-col .card:first-child{margin-top:0}
 .game-over{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;justify-content:center;align-items:center;z-index:1000}
 .game-over.active{display:flex}
-.game-over-content{background:#fff;padding:40px;border-radius:15px;text-align:center}
-.game-over h2{color:#4CAF50;margin-bottom:20px;font-size:36px}
-.game-over button{margin-top:20px;padding:15px 30px;font-size:18px}
-@media(max-width:768px){.nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(0,0,0,0.9);padding:20px;flex-direction:column}.nav-links a{padding:12px 20px}.nav-toggle{display:block}.main-nav{flex-wrap:wrap}.top-area{flex-direction:column;align-items:center}.card{width:70px;height:100px}.stock,.waste,.foundation{width:70px;height:100px}}
+.game-over-content{background:#fff;padding:30px;border-radius:15px;text-align:center}
+.game-over h2{color:#4CAF50;margin-bottom:15px;font-size:28px}
+.game-over button{margin-top:15px;padding:12px 24px;font-size:16px}
 </style>
-<style>.rotate-hint{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#1a1a2e;z-index:9999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}.rotate-hint .icon{font-size:60px;animation:spin 2s ease-in-out infinite}.rotate-hint p{font-size:18px;margin-top:15px;color:rgba(255,255,255,0.8)}@keyframes spin{0%{transform:rotate(0deg)}50%{transform:rotate(90deg)}100%{transform:rotate(0deg)}}@media(max-width:600px) and (orientation:portrait){.rotate-hint{display:flex}}</style></head>
+</head>
 <body>
-${getNavHTML('/solitaire')}
-<div class="game-container">
-<header class="game-header"><h1>♠️ 纸牌接龙</h1><div class="game-controls"><button id="new-game-btn">新游戏</button><div class="stats"><span>分数: <span id="score">0</span></span></div></div></header>
-<div class="top-area"><div class="stock-waste"><div class="stock" id="stock"></div><div class="waste" id="waste"></div></div><div class="foundations" id="foundations"></div></div>
-<div class="tableau" id="tableau"></div>
-<div class="game-over" id="game-over"><div class="game-over-content"><h2>🎉 恭喜通关!</h2><button id="play-again-btn">再来一局</button></div></div>
+<div class="top-bar"><a href="index.html">← 返回</a><span>♠️ 纸牌接龙</span></div>
+<div class="header"><button id="new-game-btn">新游戏</button><div class="stats">分数: <span id="score">0</span></div></div>
+<div class="top-area">
+<div class="stock" id="stock">🂠</div>
+<div class="foundations" id="foundations"><div class="found" id="f0">♥</div><div class="found" id="f1">♦</div><div class="found" id="f2">♣</div><div class="found" id="f3">♠</div></div>
 </div>
+<div class="tableau-area" id="tableau"></div>
+<div class="game-over" id="game-over"><div class="game-over-content"><h2>🎉 恭喜通关!</h2><button id="play-again-btn">再来一局</button></div></div>
 <script>
-class Solitaire{constructor(){this.stock=[];this.waste=[];this.foundations=[[],[],[],[]];this.tableau=Array.from({length:7},()=>[]);this.selected=null;this.score=0;this.init()}init(){document.getElementById('new-game-btn').addEventListener('click',()=>this.newGame());document.getElementById('stock').addEventListener('click',()=>this.flipFromStock());document.getElementById('play-again-btn').addEventListener('click',()=>{document.getElementById('game-over').classList.remove('active');this.newGame()});this.newGame()}newGame(){this.stock=[];this.waste=[];this.foundations=[[],[],[],[]];this.tableau=Array.from({length:7},()=>[]);this.selected=null;this.score=0;this.dealCards();this.render()}dealCards(){const deck=[];for(const s of['hearts','diamonds','clubs','spades'])for(let i=1;i<=13;i++)deck.push({suit:s,value:i,faceUp:false});for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}let idx=0;for(let i=0;i<7;i++)for(let j=i;j<7;j++){const card=deck[idx++];if(j===i)card.faceUp=true;this.tableau[j].push(card)}while(idx<52)this.stock.push(deck[idx++])}render(){this.renderStock();this.renderWaste();this.renderFoundations();this.renderTableau();document.getElementById('score').textContent=this.score}renderStock(){const el=document.getElementById('stock');el.innerHTML=this.stock.length>0?'<span style="font-size:40px">🂠</span>':''}renderWaste(){const el=document.getElementById('waste');el.innerHTML='';if(this.waste.length>0){const card=this.createCard(this.waste[this.waste.length-1],true);card.addEventListener('click',()=>this.handleWasteClick());el.appendChild(card)}}renderFoundations(){const el=document.getElementById('foundations');el.innerHTML='';const suits=['hearts','diamonds','clubs','spades'];const sym={hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'};for(let i=0;i<4;i++){const slot=document.createElement('div');slot.className='foundation';if(this.foundations[i].length>0){const card=this.createCard(this.foundations[i][this.foundations[i].length-1],true);slot.appendChild(card)}else{slot.textContent=sym[suits[i]];slot.style.color='rgba(255,255,255,0.3)';slot.style.fontSize='40px';slot.style.display='flex';slot.style.alignItems='center';slot.style.justifyContent='center'}el.appendChild(slot)}}renderTableau(){const el=document.getElementById('tableau');el.innerHTML='';for(let i=0;i<7;i++){const col=document.createElement('div');col.className='tableau-column';col.dataset.column=i;col.addEventListener('click',e=>{if(e.target===col)this.handleTableauClick(i,this.tableau[i].length-1)});this.tableau[i].forEach((card,idx)=>{const ce=this.createCard(card,card.faceUp);if(this.selected&&this.selected.source==='tableau'&&this.selected.col===i&&idx>=this.selected.idx)ce.classList.add('selected');ce.addEventListener('click',()=>this.handleTableauClick(i,idx));col.appendChild(ce)});el.appendChild(col)}}createCard(card,faceUp){const el=document.createElement('div');const sym={hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'}[card.suit];el.className='card '+card.suit+(faceUp?'':' face-down');if(faceUp){el.innerHTML='<div class="card-corner"><span>'+this.valName(card.value)+'</span><span>'+sym+'</span></div><div class="card-center">'+sym+'</div><div class="card-corner bottom"><span>'+this.valName(card.value)+'</span><span>'+sym+'</span></div>'}return el}valName(v){return{1:'A',2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'10',11:'J',12:'Q',13:'K'}[v]}flipFromStock(){if(this.stock.length===0){this.waste.reverse().forEach(c=>c.faceUp=false);this.stock=this.waste;this.waste=[];this.render();return}const card=this.stock.pop();card.faceUp=true;this.waste.push(card);this.render()}handleWasteClick(){if(this.selected){this.selected=null;this.render();return}if(this.waste.length>0)this.selected={source:'waste',card:this.waste[this.waste.length-1]};this.render()}handleTableauClick(col,idx){const column=this.tableau[col];if(idx<0||!column[idx].faceUp)return;if(!this.selected){if(this.canSelectSeq(col,idx)){this.selected={source:'tableau',col,idx};this.render()}return}if(this.selected.source==='tableau'&&this.selected.col===col){this.selected=null;this.render();return}if(this.selected.source==='waste'){const card=this.waste[this.waste.length-1];const topCard=column.length>0?column[column.length-1]:null;if(this.canPlaceOn(topCard,card)){this.waste.pop();this.tableau[col].push(card);this.selected=null;this.score++;this.render();return}this.selected=null;this.render();return}const card=this.tableau[this.selected.col][this.selected.idx];if(this.canSelectSeq(col,idx)){this.selected={source:'tableau',col,idx};this.render();return}const topCard=column.length>0?column[column.length-1]:null;if(this.canPlaceOn(topCard,card)){const cards=this.tableau[this.selected.col].splice(this.selected.idx);cards.forEach(c=>this.tableau[col].push(c));this.selected=null;this.score++;this.render();return}this.selected=null;this.render()}canSelectSeq(col,start){const column=this.tableau[col];for(let i=start;i<column.length-1;i++){if(!column[i].faceUp||!column[i+1].faceUp)return false;const isRed=column[i].suit==='hearts'||column[i].suit==='diamonds';const nextRed=column[i+1].suit==='hearts'||column[i+1].suit==='diamonds';if(isRed===nextRed||column[i].value!==column[i+1].value+1)return false}return true}canPlaceOn(topCard,card){if(!topCard)return card.value===13;const isRed=card.suit==='hearts'||card.suit==='diamonds';const topRed=topCard.suit==='hearts'||topCard.suit==='diamonds';return card.value<topCard.value&&isRed!==topRed}checkWin(){if(this.foundations.every(f=>f.length===13))document.getElementById('game-over').classList.add('active')}}
+class Solitaire{
+constructor(){this.stock=[];this.waste=[];this.foundations=[[],[],[],[]];this.tableau=Array.from({length:7},()=>[]);this.selected=null;this.score=0;this.init()}
+init(){document.getElementById('new-game-btn').addEventListener('click',()=>this.newGame());document.getElementById('stock').addEventListener('click',()=>this.flipFromStock());document.getElementById('play-again-btn').addEventListener('click',()=>{document.getElementById('game-over').classList.remove('active');this.newGame()});this.newGame()}
+newGame(){this.stock=[];this.waste=[];this.foundations=[[],[],[],[]];this.tableau=Array.from({length:7},()=>[]);this.selected=null;this.score=0;this.dealCards();this.render()}
+dealCards(){const d=[];for(const s of['hearts','diamonds','clubs','spades'])for(let i=1;i<=13;i++)d.push({suit:s,value:i,faceUp:false});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}let idx=0;for(let i=0;i<7;i++)for(let j=i;j<7;j++){const c=d[idx++];if(j===i)c.faceUp=true;this.tableau[j].push(c)}while(idx<52)this.stock.push(d[idx++])}
+render(){this.renderStock();this.renderFoundations();this.renderTableau();document.getElementById('score').textContent=this.score}
+renderStock(){document.getElementById('stock').innerHTML=this.stock.length>0?'🂠':''}
+renderFoundations(){const sym=['♥','♦','♣','♠'];for(let i=0;i<4;i++){const el=document.getElementById('f'+i);if(this.foundations[i].length>0){const c=this.foundations[i][this.foundations[i].length-1];el.innerHTML='';el.appendChild(this.makeCard(c,true))}else{el.textContent=sym[i];el.style.color='rgba(255,255,255,0.3)';el.style.fontSize='20px'}}}
+renderTableau(){const el=document.getElementById('tableau');el.innerHTML='';for(let i=0;i<7;i++){const col=document.createElement('div');col.className='tableau-col';col.addEventListener('click',e=>{if(e.target===col)this.click(i,-1)});this.tableau[i].forEach((card,idx)=>{const c=this.makeCard(card,card.faceUp);if(this.selected&&this.selected.src==='col'&&this.selected.col===i&&idx>=this.selected.idx)c.classList.add('selected');c.addEventListener('click',e=>{e.stopPropagation();this.click(i,idx)});col.appendChild(c)});el.appendChild(col)}}
+makeCard(card,faceUp){const el=document.createElement('div');const sym={hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'}[card.suit];const names={1:'A',2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'10',11:'J',12:'Q',13:'K'};el.className='card '+card.suit+(faceUp?'':' face-down');if(faceUp)el.innerHTML='<div class="card-corner"><span>'+names[card.value]+'</span><span>'+sym+'</span></div><div class="card-center">'+sym+'</div><div class="card-corner bottom"><span>'+names[card.value]+'</span><span>'+sym+'</span></div>';return el}
+flipFromStock(){if(this.stock.length===0){this.waste.reverse().forEach(c=>c.faceUp=false);this.stock=this.waste;this.waste=[];this.render();return}const c=this.stock.pop();c.faceUp=true;this.waste.push(c);this.render()}
+click(col,idx){const column=this.tableau[col];if(idx>=0&&column[idx]&&!column[idx].faceUp)return;if(!this.selected){if(idx>=0&&this.canSelect(col,idx)){this.selected={src:'col',col,idx};this.render()}return}if(this.selected.src==='col'&&this.selected.col===col){this.selected=null;this.render();return}if(this.selected.src==='waste'){const card=this.waste[this.waste.length-1];const top=column.length>0?column[column.length-1]:null;if(!top&&card.value===13||top&&card.value<top.value&&(card.suit==='hearts'||card.suit==='diamonds')!==(top.suit==='hearts'||top.suit==='diamonds')){this.waste.pop();this.tableau[col].push(card);this.selected=null;this.score++;this.render();return}this.selected=null;this.render();return}if(idx>=0&&this.canSelect(col,idx)){this.selected={src:'col',col,idx};this.render();return}const card=this.tableau[this.selected.col][this.selected.idx];const top=column.length>0?column[column.length-1]:null;if(!top&&card.value===13||top&&card.value<top.value&&(card.suit==='hearts'||card.suit==='diamonds')!==(top.suit==='hearts'||top.suit==='diamonds')){const cards=this.tableau[this.selected.col].splice(this.selected.idx);cards.forEach(c=>this.tableau[col].push(c));this.selected=null;this.score++;this.render();return}this.selected=null;this.render()}
+canSelect(col,start){const c=this.tableau[col];for(let i=start;i<c.length-1;i++){if(!c[i].faceUp||!c[i+1].faceUp)return false;const r1=c[i].suit==='hearts'||c[i].suit==='diamonds';const r2=c[i+1].suit==='hearts'||c[i+1].suit==='diamonds';if(r1===r2||c[i].value!==c[i+1].value+1)return false}return true}}
 document.addEventListener('DOMContentLoaded',()=>new Solitaire());
 </script>
 </body>

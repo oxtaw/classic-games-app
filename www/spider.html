@@ -2,84 +2,124 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>蜘蛛纸牌</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#1a472a,#2d5a3f);min-height:100vh}
-.main-nav{display:flex;align-items:center;justify-content:space-between;padding:15px 30px;background:rgba(0,0,0,0.3);position:sticky;top:0;z-index:100}
-.nav-brand{font-size:24px;font-weight:bold;color:#fff}
-.nav-links{display:flex;gap:10px;flex-wrap:wrap}
-.nav-links a{color:#fff;text-decoration:none;padding:8px 16px;border-radius:20px;transition:all .3s;font-size:14px}
-.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,0.2)}
-.nav-toggle{display:none;background:none;border:none;color:#fff;font-size:24px;cursor:pointer}
-.game-container{max-width:1400px;margin:0 auto;padding:20px}
-.game-header{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.3);padding:15px 25px;border-radius:10px;margin-bottom:20px;color:#fff;flex-wrap:wrap;gap:15px}
-.game-controls{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
-button{background:linear-gradient(180deg,#4CAF50,#45a049);color:#fff;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;font-size:16px;-webkit-tap-highlight-color:transparent}
-button:hover{transform:translateY(-2px)}
-select{padding:8px 15px;border-radius:5px;border:none;font-size:14px}
-.stats{display:flex;gap:20px;font-size:18px}
-.tableau{display:flex;justify-content:space-around;gap:8px;margin-bottom:20px;min-height:480px}
-.tableau-column{display:flex;flex-direction:column;align-items:center;width:95px;min-height:400px;padding:5px 0;cursor:pointer;border-radius:10px;transition:background .2s}
-.tableau-column:active{background:rgba(255,255,255,0.1)}
-.stock-pile{display:flex;justify-content:flex-end;padding:0 20px;margin-bottom:15px}
-.stock-card{width:80px;height:120px;background:linear-gradient(135deg,#2196F3,#1976D2);border-radius:8px;border:3px solid #fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;box-shadow:2px 2px 5px rgba(0,0,0,0.3);transition:transform .2s}
-.stock-card:active{transform:scale(0.95)}
-.card{width:85px;height:125px;background:#fff;border-radius:8px;border:2px solid #ddd;position:relative;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;padding:5px 7px;box-shadow:2px 2px 5px rgba(0,0,0,0.25);transition:all .15s;user-select:none;-webkit-user-select:none}
-.card:active{transform:scale(0.97)}
-.card.selected{box-shadow:0 0 0 3px #FFD700,0 4px 12px rgba(0,0,0,0.4);transform:translateY(-3px)}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#1a472a,#2d5a3f);height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column}
+.top-bar{background:rgba(0,0,0,0.5);padding:6px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.top-bar a{color:#fff;text-decoration:none;font-size:13px;padding:4px 10px;background:rgba(255,255,255,0.15);border-radius:12px}
+.top-bar span{color:#fff;font-size:14px;font-weight:bold}
+.game-header{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.3);padding:8px 15px;color:#fff;flex-shrink:0;flex-wrap:wrap;gap:8px}
+.game-controls{display:flex;align-items:center;gap:10px}
+button{background:#4CAF50;color:#fff;border:none;padding:6px 14px;border-radius:5px;cursor:pointer;font-size:14px}
+select{padding:4px 8px;border-radius:5px;border:none;font-size:13px}
+.stats{display:flex;gap:15px;font-size:15px}
+.stock-pile{padding:5px 15px;display:flex;justify-content:flex-end;flex-shrink:0}
+.stock-card{width:50px;height:72px;background:linear-gradient(135deg,#2196F3,#1976D2);border-radius:6px;border:2px solid #fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+.tableau{display:flex;flex:1;justify-content:space-around;padding:5px;overflow:hidden;min-height:0}
+.tableau-column{display:flex;flex-direction:column;align-items:center;cursor:pointer;flex:1;max-width:100px;min-width:40px;padding:2px}
+.tableau-column:active{background:rgba(255,255,255,0.1);border-radius:8px}
+.card{background:#fff;border-radius:6px;border:1.5px solid #ddd;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:3px 5px;box-shadow:1px 1px 3px rgba(0,0,0,0.2);flex-shrink:0;touch-action:manipulation}
+.card.selected{box-shadow:0 0 0 2px #FFD700,0 2px 8px rgba(0,0,0,0.4);transform:translateY(-2px)}
 .card.face-down{background:linear-gradient(135deg,#3f51b5,#1a237e);cursor:pointer}
-.card.face-down::after{content:'🂠';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:40px;opacity:0.5}
+.card.face-down::after{content:'🂠';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;opacity:0.5}
 .card-corner{display:flex;flex-direction:column;align-items:center;font-weight:bold}
 .card-corner.top{align-self:flex-start}
 .card-corner.bottom{align-self:flex-end;transform:rotate(180deg)}
-.card-corner .value{font-size:15px}
-.card-corner .suit{font-size:13px}
-.card-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:32px}
+.card-corner .value{font-size:11px}
+.card-corner .suit{font-size:10px}
+.card-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:18px}
 .card.hearts .card-corner,.card.hearts .card-center{color:#e74c3c}
 .card.diamonds .card-corner,.card.diamonds .card-center{color:#e74c3c}
 .card.clubs .card-corner,.card.clubs .card-center{color:#2c3e50}
 .card.spades .card-corner,.card.spades .card-center{color:#2c3e50}
-.completed-piles{display:flex;justify-content:center;gap:10px;margin-top:15px}
-.completed-card{width:70px;height:100px;background:linear-gradient(135deg,#FFD700,#FFA500);border-radius:8px;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:22px;color:#333;box-shadow:2px 2px 5px rgba(0,0,0,0.3)}
+.completed-piles{display:flex;justify-content:center;gap:6px;padding:4px;flex-shrink:0}
+.completed-card{width:40px;height:56px;background:linear-gradient(135deg,#FFD700,#FFA500);border-radius:5px;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:16px;color:#333}
 .game-over{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;justify-content:center;align-items:center;z-index:1000}
 .game-over.active{display:flex}
-.game-over-content{background:#fff;padding:40px;border-radius:15px;text-align:center}
-.game-over h2{color:#4CAF50;margin-bottom:20px;font-size:36px}
-.game-over p{font-size:20px;margin-bottom:15px;color:#333}
-.game-over button{margin-top:20px;padding:15px 30px;font-size:18px}
-@media(max-width:768px){.nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(0,0,0,0.9);padding:20px;flex-direction:column}.nav-links a{padding:12px 20px}.nav-toggle{display:block}.main-nav{flex-wrap:wrap}.card{width:68px;height:100px}.card-corner .value{font-size:12px}.card-corner .suit{font-size:10px}.card-center{font-size:24px}.tableau-column{width:72px}}
+.game-over-content{background:#fff;padding:30px;border-radius:15px;text-align:center}
+.game-over h2{color:#4CAF50;margin-bottom:15px;font-size:28px}
+.game-over p{font-size:16px;margin-bottom:10px;color:#333}
+.game-over button{margin-top:15px;padding:12px 24px;font-size:16px}
 </style>
-<style>.rotate-hint{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#1a1a2e;z-index:9999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}.rotate-hint .icon{font-size:60px;animation:spin 2s ease-in-out infinite}.rotate-hint p{font-size:18px;margin-top:15px;color:rgba(255,255,255,0.8)}@keyframes spin{0%{transform:rotate(0deg)}50%{transform:rotate(90deg)}100%{transform:rotate(0deg)}}@media(max-width:600px) and (orientation:portrait){.rotate-hint{display:flex}}</style></head>
+</head>
 <body>
-${getNavHTML('/spider')}
-<div class="game-container">
-<header class="game-header"><h1>🕷️ 蜘蛛纸牌</h1><div class="game-controls"><button id="new-game-btn">新游戏</button><select id="difficulty-select"><option value="1">单色</option><option value="2">双色</option><option value="4" selected>四色</option></select><div class="stats"><span>分数: <span id="score">0</span></span><span>步数: <span id="moves">0</span></span></div></div></header>
+<div class="top-bar"><a href="index.html">← 返回</a><span>🕷️ 蜘蛛纸牌</span></div>
+<header class="game-header">
+<div class="game-controls">
+<button id="new-game-btn">新游戏</button>
+<select id="difficulty-select">
+<option value="1">单色</option>
+<option value="2">双色</option>
+<option value="4" selected>四色</option>
+</select>
+</div>
+<div class="stats"><span>分:<span id="score">0</span></span><span>步:<span id="moves">0</span></span></div>
+</header>
 <div class="stock-pile" id="stock-pile"></div>
 <div class="tableau" id="tableau"></div>
 <div class="completed-piles" id="completed-piles"></div>
-<div class="game-over" id="game-over"><div class="game-over-content"><h2>🎉 恭喜通关!</h2><p>最终分数: <span id="final-score">0</span></p><p>总步数: <span id="final-moves">0</span></p><button id="play-again-btn">再来一局</button></div></div>
-</div>
+<div class="game-over" id="game-over"><div class="game-over-content"><h2>🎉 恭喜通关!</h2><p>分数: <span id="final-score">0</span></p><p>步数: <span id="final-moves">0</span></p><button id="play-again-btn">再来一局</button></div></div>
 <script>
 const V={A:0,'2':1,'3':2,'4':3,'5':4,'6':5,'7':6,'8':7,'9':8,'10':9,J:10,Q:11,K:12};
-class Spider{constructor(){this.suits=['hearts','diamonds','clubs','spades'];this.values=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];this.tableau=Array.from({length:10},()=>[]);this.stock=[];this.completedPiles=[];this.selectedCol=-1;this.selectedIdx=-1;this.score=0;this.moves=0;this.difficulty=4;this.init()}
-init(){document.getElementById('new-game-btn').addEventListener('click',()=>this.newGame());document.getElementById('play-again-btn').addEventListener('click',()=>{document.getElementById('game-over').classList.remove('active');this.newGame()});document.getElementById('difficulty-select').addEventListener('change',e=>{this.difficulty=parseInt(e.target.value);this.newGame()});this.newGame()}
+class Spider{
+constructor(){this.suits=['hearts','diamonds','clubs','spades'];this.values=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];this.tableau=Array.from({length:10},()=>[]);this.stock=[];this.completedPiles=[];this.selectedCol=-1;this.selectedIdx=-1;this.score=0;this.moves=0;this.difficulty=4;this.init()}
+init(){
+document.getElementById('new-game-btn').addEventListener('click',()=>this.newGame());
+document.getElementById('play-again-btn').addEventListener('click',()=>{document.getElementById('game-over').classList.remove('active');this.newGame()});
+document.getElementById('difficulty-select').addEventListener('change',e=>{this.difficulty=parseInt(e.target.value);this.newGame()});
+this.newGame()}
 newGame(){this.tableau=Array.from({length:10},()=>[]);this.stock=[];this.completedPiles=[];this.selectedCol=-1;this.selectedIdx=-1;this.score=0;this.moves=0;this.createDeck();this.dealCards();this.render()}
 createDeck(){const d=[];const s=this.suits.slice(0,this.difficulty);for(let i=0;i<8;i++)for(const su of s)for(const v of this.values)d.push({suit:su,value:v,faceUp:false});this.shuffle(d);this.stock=d}
 shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}
 dealCards(){for(let i=0;i<10;i++){const n=i<4?6:5;for(let j=0;j<n;j++){const c=this.stock.pop();if(j===n-1)c.faceUp=true;this.tableau[i].push(c)}}}
 render(){this.renderTableau();this.renderStock();this.renderCompletedPiles();this.updateStats()}
-renderTableau(){const el=document.getElementById('tableau');el.innerHTML='';for(let i=0;i<10;i++){const col=document.createElement('div');col.className='tableau-column';col.dataset.column=i;col.addEventListener('click',()=>this.handleColumnClick(i));this.tableau[i].forEach((card,ci)=>{const ce=document.createElement('div');ce.className='card '+card.suit+(card.faceUp?'':' face-down');ce.dataset.column=i;ce.dataset.index=ci;const isInSelectedGroup=this.selectedCol===i&&ci>=this.selectedIdx;if(isInSelectedGroup)ce.classList.add('selected');if(card.faceUp){const sym={hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'}[card.suit];ce.innerHTML='<div class="card-corner top"><span class="value">'+card.value+'</span><span class="suit">'+sym+'</span></div><div class="card-center">'+sym+'</div><div class="card-corner bottom"><span class="value">'+card.value+'</span><span class="suit">'+sym+'</span></div>'}ce.style.marginTop=ci>0?'-75px':'0';col.appendChild(ce)});el.appendChild(col)}}
+renderTableau(){
+const el=document.getElementById('tableau');
+el.innerHTML='';
+const cardW=Math.min(68,Math.floor((window.innerWidth-20)/10));
+const cardH=Math.round(cardW*1.45);
+const overlap=Math.round(cardH*0.6);
+for(let i=0;i<10;i++){
+const col=document.createElement('div');
+col.className='tableau-column';
+col.addEventListener('click',e=>{
+e.stopPropagation();
+this.handleColumnClick(i)});
+this.tableau[i].forEach((card,ci)=>{
+const ce=document.createElement('div');
+ce.className='card '+card.suit+(card.faceUp?'':' face-down');
+const isSelected=this.selectedCol===i&&ci>=this.selectedIdx;
+if(isSelected)ce.classList.add('selected');
+if(card.faceUp){
+const sym={hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'}[card.suit];
+ce.innerHTML='<div class="card-corner top"><span class="value">'+card.value+'</span><span class="suit">'+sym+'</span></div><div class="card-center">'+sym+'</div><div class="card-corner bottom"><span class="value">'+card.value+'</span><span class="suit">'+sym+'</span></div>';
+}
+ce.style.width=cardW+'px';
+ce.style.height=cardH+'px';
+if(ci>0)ce.style.marginTop=(-overlap)+'px';
+col.appendChild(ce)});
+el.appendChild(col)}}
 renderStock(){const el=document.getElementById('stock-pile');el.innerHTML='';if(this.stock.length>0){const sc=document.createElement('div');sc.className='stock-card';sc.textContent='🂠';sc.addEventListener('click',()=>this.dealFromStock());el.appendChild(sc)}}
 renderCompletedPiles(){const el=document.getElementById('completed-piles');el.innerHTML='';this.completedPiles.forEach(()=>{const cc=document.createElement('div');cc.className='completed-card';cc.textContent='♠';el.appendChild(cc)})}
-handleColumnClick(ci){const col=this.tableau[ci];if(col.length===0){if(this.selectedCol>=0){this.moveCards(ci);return}return}
+handleColumnClick(ci){
+const col=this.tableau[ci];
+if(col.length===0){
+if(this.selectedCol>=0){this.moveCards(ci);return}
+return}
 const topCard=col[col.length-1];
 if(!topCard.faceUp){topCard.faceUp=true;this.score+=10;this.render();return}
-if(this.selectedCol>=0){if(this.selectedCol===ci){this.clearSelection();return}if(this.canPlaceOn(ci)){this.moveCards(ci);return}this.clearSelection();const idx=this.findSelectableStart(ci);if(idx>=0){this.selectedCol=ci;this.selectedIdx=idx;this.render()}return}
-const idx=this.findSelectableStart(ci);if(idx>=0){this.selectedCol=ci;this.selectedIdx=idx;this.render()}}
-findSelectableStart(ci){const col=this.tableau[ci];if(col.length===0||!col[col.length-1].faceUp)return -1;
-let lastIdx=col.length-1;while(lastIdx>0){const above=col[lastIdx-1];const below=col[lastIdx];if(!above.faceUp||!below.faceUp)break;if(above.suit!==below.suit)break;if(V[above.value]!==V[below.value]+1)break;lastIdx--}return lastIdx}
+if(this.selectedCol>=0){
+if(this.selectedCol===ci){this.clearSelection();return}
+if(this.canPlaceOn(ci)){this.moveCards(ci);return}
+this.clearSelection();
+const idx=this.findSelectableStart(ci);
+if(idx>=0){this.selectedCol=ci;this.selectedIdx=idx;this.render()}
+return}
+const idx=this.findSelectableStart(ci);
+if(idx>=0){this.selectedCol=ci;this.selectedIdx=idx;this.render()}}
+findSelectableStart(ci){const col=this.tableau[ci];if(col.length===0||!col[col.length-1].faceUp)return -1;let lastIdx=col.length-1;while(lastIdx>0){const above=col[lastIdx-1];const below=col[lastIdx];if(!above.faceUp||!below.faceUp)break;if(above.suit!==below.suit)break;if(V[above.value]!==V[below.value]+1)break;lastIdx--}return lastIdx}
 clearSelection(){this.selectedCol=-1;this.selectedIdx=-1;this.render()}
 canPlaceOn(tc){const target=this.tableau[tc];if(target.length===0)return true;const srcCard=this.tableau[this.selectedCol][this.selectedIdx];const tgtCard=target[target.length-1];if(!tgtCard.faceUp)return false;return tgtCard.suit===srcCard.suit&&V[tgtCard.value]===V[srcCard.value]+1}
 moveCards(tc){const cards=this.tableau[this.selectedCol].splice(this.selectedIdx);cards.forEach(c=>this.tableau[tc].push(c));this.moves++;this.score+=cards.length;this.flipTop(this.selectedCol);this.clearSelection();this.checkSuite();this.render();this.checkWin()}

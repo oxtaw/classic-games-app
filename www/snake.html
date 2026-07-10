@@ -2,39 +2,54 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>贪吃蛇</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#0d0d0d,#1a1a2e);min-height:100vh;display:flex;flex-direction:column;align-items:center;color:#fff}
-.main-nav{width:100%;display:flex;align-items:center;justify-content:space-between;padding:15px 30px;background:rgba(0,0,0,0.3)}
-.nav-brand{font-size:24px;font-weight:bold}
-.nav-links{display:flex;gap:10px;flex-wrap:wrap}
-.nav-links a{color:#fff;text-decoration:none;padding:8px 16px;border-radius:20px;transition:all .3s;font-size:14px}
-.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,0.2)}
-.nav-toggle{display:none;background:none;border:none;color:#fff;font-size:24px;cursor:pointer}
-.game-wrapper{margin-top:30px;text-align:center}
-#board{border:3px solid #fff;background:#111;border-radius:5px}
-.controls{display:grid;grid-template-columns:repeat(3,60px);gap:8px;margin-top:20px;justify-content:center}
-.controls button{width:60px;height:60px;font-size:24px;background:rgba(255,255,255,0.2);border:none;border-radius:12px;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.controls button:active{background:rgba(255,255,255,0.4);transform:scale(0.95)}
-#score{font-size:24px;margin:15px 0}
-#overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:5px}
-#overlay h2{color:#f39c12;margin-bottom:15px}
-@media(max-width:768px){.nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(0,0,0,0.9);padding:20px;flex-direction:column}.nav-links a{padding:12px 20px}.nav-toggle{display:block}#board{width:300px;height:300px}}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#1b5e20,#2e7d32);height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.top-bar{background:rgba(0,0,0,0.5);padding:6px 12px;display:flex;align-items:center;justify-content:space-between;width:100%;flex-shrink:0}
+.top-bar a{color:#fff;text-decoration:none;font-size:13px;padding:4px 10px;background:rgba(255,255,255,0.15);border-radius:12px}
+.top-bar span{color:#fff;font-size:14px;font-weight:bold}
+.header{display:flex;justify-content:space-between;align-items:center;padding:8px;width:100%;max-width:400px;color:#fff;flex-shrink:0}
+button{background:#4CAF50;color:#fff;border:none;padding:6px 14px;border-radius:5px;cursor:pointer;font-size:14px}
+.stats{font-size:15px}
+#board-container{flex:1;display:flex;justify-content:center;align-items:flex-start;padding-top:10px}
+canvas{border:2px solid #66BB6A;border-radius:4px}
+.game-over{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;justify-content:center;align-items:center;z-index:1000}
+.game-over.active{display:flex}
+.game-over-content{background:#fff;padding:30px;border-radius:15px;text-align:center}
+.game-over h2{color:#4CAF50;margin-bottom:15px;font-size:28px}
+.game-over button{margin-top:15px;padding:12px 24px;font-size:16px}
+.dpad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,60px);gap:4px;padding:10px;flex-shrink:0}
+.dpad button{width:60px;height:60px;font-size:24px}
 </style>
-<style>.rotate-hint{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#1a1a2e;z-index:9999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}.rotate-hint .icon{font-size:60px;animation:spin 2s ease-in-out infinite}.rotate-hint p{font-size:18px;margin-top:15px;color:rgba(255,255,255,0.8)}@keyframes spin{0%{transform:rotate(0deg)}50%{transform:rotate(90deg)}100%{transform:rotate(0deg)}}@media(max-width:600px) and (orientation:portrait){.rotate-hint{display:flex}}</style></head>
+</head>
 <body>
-${getNavHTML('/snake')}
-<h1 style="margin-top:20px">🐍 贪吃蛇</h1>
-<div class="game-wrapper">
-<p id="score">分数: 0</p>
-<div style="position:relative;display:inline-block"><canvas id="board" width="400" height="400"></canvas><div id="overlay"><h2>🐍 贪吃蛇</h2><p>滑动屏幕或用按钮控制</p><button onclick="snake.start()" style="margin-top:15px;padding:12px 30px;font-size:18px;background:#4CAF50;color:#fff;border:none;border-radius:8px;cursor:pointer">开始</button></div></div>
-<div class="controls"><div></div><button onclick="snake.setDir(0,-1)">↑</button><div></div><button onclick="snake.setDir(-1,0)">←</button><button onclick="snake.setDir(0,1)">↓</button><button onclick="snake.setDir(1,0)">→</button></div>
-</div>
+<div class="top-bar"><a href="index.html">← 返回</a><span>🐍 贪吃蛇</span></div>
+<div class="header"><button id="new-game-btn">新游戏</button><div class="stats">分数: <span id="score">0</span></div></div>
+<div id="board-container"><canvas id="board"></canvas></div>
+<div class="dpad"><div></div><button id="up-btn">↑</button><div></div><button id="left-btn">←</button><button id="down-btn">↓</button><button id="right-btn">→</button></div>
+<div class="game-over" id="game-over"><div class="game-over-content"><h2>游戏结束!</h2><p>分数: <span id="final-score">0</span></p><button id="play-again-btn">再来一局</button></div></div>
 <script>
-const SIZE=20,COLS=20,ROWS=20;class Snake{constructor(){this.canvas=document.getElementById('board');this.ctx=this.canvas.getContext('2d');this.reset();document.addEventListener('keydown',e=>{switch(e.key){case'ArrowUp':this.setDir(0,-1);break;case'ArrowDown':this.setDir(0,1);break;case'ArrowLeft':this.setDir(-1,0);break;case'ArrowRight':this.setDir(1,0);break}});let tx,ty;this.canvas.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY});this.canvas.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)<20&&Math.abs(dy)<20)return;if(Math.abs(dx)>Math.abs(dy)){dx>0?this.setDir(1,0):this.setDir(-1,0)}else{dy>0?this.setDir(0,1):this.setDir(0,-1)}})}reset(){this.snake=[{x:10,y:10}];this.dir={x:1,y:0};this.food=this.spawnFood();this.score=0;this.running=false;this.over=false}spawnFood(){let pos;do{pos={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)}}while(this.snake.some(s=>s.x===pos.x&&s.y===pos.y));return pos}start(){this.reset();this.running=true;document.getElementById('overlay').style.display='none';this.loop()}setDir(x,y){if(this.dir.x===-x&&this.dir.y===-y)return;this.dir={x,y}}loop(){if(!this.running)return;this.update();this.draw();if(this.over){document.getElementById('overlay').style.display='flex';document.getElementById('overlay').innerHTML='<h2>游戏结束</h2><p>分数: '+this.score+'</p><button onclick="snake.start()" style="margin-top:15px;padding:12px 30px;font-size:18px;background:#4CAF50;color:#fff;border:none;border-radius:8px;cursor:pointer">再来一局</button>';return}setTimeout(()=>this.loop(),150)}update(){const head={x:this.snake[0].x+this.dir.x,y:this.snake[0].y+this.dir.y};if(head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS){this.over=true;return}if(this.snake.some(s=>s.x===head.x&&s.y===head.y)){this.over=true;return}this.snake.unshift(head);if(head.x===this.food.x&&head.y===this.food.y){this.score+=10;this.food=this.spawnFood()}else this.snake.pop();document.getElementById('score').textContent='分数: '+this.score}draw(){this.ctx.fillStyle='#111';this.ctx.fillRect(0,0,this.canvas.width,this.canvas.height);this.ctx.fillStyle='#e74c3c';this.ctx.fillRect(this.food.x*SIZE,this.food.y*SIZE,SIZE-2,SIZE-2);this.snake.forEach((s,i)=>{this.ctx.fillStyle=i===0?'#2ecc71':'#27ae60';this.ctx.fillRect(s.x*SIZE,s.y*SIZE,SIZE-2,SIZE-2)})}}
-const snake=new Snake();
+const canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
+const SIZE=Math.min((window.innerHeight-220)/20,(window.innerWidth-20)/20);
+canvas.width=20*SIZE;canvas.height=20*SIZE;
+let snake,food,score,dir,gameOver,interval;
+
+function init(){snake=[{x:10,y:10}];dir={x:1,y:0};score=0;gameOver=false;document.getElementById('score').textContent=0;document.getElementById('game-over').classList.remove('active');placeFood();render();clearInterval(interval);interval=setInterval(tick,150)}
+function placeFood(){do{food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)}}while(snake.some(s=>s.x===food.x&&s.y===food.y))}
+function tick(){const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.x>=20||head.y<0||head.y>=20||snake.some(s=>s.x===head.x&&s.y===head.y)){gameOver=true;clearInterval(interval);document.getElementById('final-score').textContent=score;document.getElementById('game-over').classList.add('active');return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){score++;document.getElementById('score').textContent=score;placeFood()}else snake.pop();render()}
+function render(){ctx.fillStyle='#1b5e20';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#f44336';ctx.beginPath();ctx.arc(food.x*SIZE+SIZE/2,food.y*SIZE+SIZE/2,SIZE/2-2,0,Math.PI*2);ctx.fill();snake.forEach((s,i)=>{ctx.fillStyle=i===0?'#66BB6A':'#4CAF50';ctx.fillRect(s.x*SIZE+1,s.y*SIZE+1,SIZE-2,SIZE-2)})}
+function setDir(x,y){if(dir.x===-x&&dir.y===-y)return;dir={x,y}}
+
+document.getElementById('new-game-btn').addEventListener('click',init);
+document.getElementById('play-again-btn').addEventListener('click',init);
+document.getElementById('up-btn').addEventListener('click',()=>setDir(0,-1));
+document.getElementById('down-btn').addEventListener('click',()=>setDir(0,1));
+document.getElementById('left-btn').addEventListener('click',()=>setDir(-1,0));
+document.getElementById('right-btn').addEventListener('click',()=>setDir(1,0));
+document.addEventListener('keydown',e=>{switch(e.key){case'ArrowUp':setDir(0,-1);break;case'ArrowDown':setDir(0,1);break;case'ArrowLeft':setDir(-1,0);break;case'ArrowRight':setDir(1,0);break}});
+init();
 </script>
 </body>
 </html>
