@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>扫雷</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#2c3e50,#34495e);min-height:100vh;display:flex;flex-direction:column;align-items:center;color:#fff}
+.main-nav{width:100%;display:flex;align-items:center;justify-content:space-between;padding:15px 30px;background:rgba(0,0,0,0.3)}
+.nav-brand{font-size:24px;font-weight:bold}
+.nav-links{display:flex;gap:10px;flex-wrap:wrap}
+.nav-links a{color:#fff;text-decoration:none;padding:8px 16px;border-radius:20px;transition:all .3s;font-size:14px}
+.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,0.2)}
+.nav-toggle{display:none;background:none;border:none;color:#fff;font-size:24px;cursor:pointer}
+.game-wrapper{margin-top:30px;text-align:center}
+.header{display:flex;gap:20px;align-items:center;margin-bottom:20px;justify-content:center;flex-wrap:wrap}
+.info{background:rgba(0,0,0,0.3);padding:10px 20px;border-radius:8px;font-size:20px;min-width:80px}
+select{padding:8px 15px;border-radius:5px;border:none;font-size:14px}
+button{background:#4CAF50;color:#fff;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;font-size:16px}
+#board{display:inline-grid;gap:2px;background:#555;padding:5px;border-radius:5px;margin-top:10px}
+.cell{width:35px;height:35px;background:#bbb;border:none;font-size:16px;font-weight:bold;cursor:pointer;border-radius:3px;display:flex;align-items:center;justify-content:center}
+.cell:active{background:#999}
+.cell.revealed{background:#ddd;cursor:default}
+.cell[data-n="1"]{color:#0000ff}
+.cell[data-n="2"]{color:#008000}
+.cell[data-n="3"]{color:#ff0000}
+.cell[data-n="4"]{color:#000080}
+.cell[data-n="5"]{color:#800000}
+.cell[data-n="6"]{color:#008080}
+.cell[data-n="7"]{color:#000}
+.cell[data-n="8"]{color:#808080}
+.cell.mine{background:#e74c3c}
+.cell.flagged::after{content:'🚩'}
+#message{margin-top:20px;font-size:24px}
+@media(max-width:768px){.nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(0,0,0,0.9);padding:20px;flex-direction:column}.nav-links a{padding:12px 20px}.nav-toggle{display:block}.cell{width:30px;height:30px;font-size:14px}}
+</style>
+</head>
+<body>
+${getNavHTML('/minesweeper')}
+<div class="game-wrapper">
+<h1>💣 扫雷</h1>
+<div class="header">
+<select id="diff" onchange="ms.newGame()">
+<option value="easy">简单 (9×9, 10雷)</option>
+<option value="medium">中等 (16×16, 40雷)</option>
+<option value="hard">困难 (30×16, 99雷)</option>
+</select>
+<button onclick="ms.newGame()">新游戏</button>
+<div class="info">💣 <span id="mines">10</span></div>
+<div class="info">⏱️ <span id="time">0</span></div>
+</div>
+<div id="board"></div>
+<p id="message"></p>
+</div>
+<script>
+class Minesweeper{constructor(){this.newGame();setInterval(()=>{if(this.running)this.time++},1000)}newGame(){const diff=document.getElementById('diff').value;const cfg={easy:{rows:9,cols:9,mine:10},medium:{rows:16,cols:16,mine:40},hard:{rows:16,cols:30,mine:99}}[diff];this.rows=cfg.rows;this.cols=cfg.cols;this.mineCount=cfg.mine;this.board=[];this.revealed=[];this.flagged=[];this.over=false;this.won=false;this.running=false;this.time=0;this.firstClick=true;for(let r=0;r<this.rows;r++){this.board[r]=Array(this.cols).fill(0);this.revealed[r]=Array(this.cols).fill(false);this.flagged[r]=Array(this.cols).fill(false)}this.placeMines();this.render();document.getElementById('mines').textContent=this.mineCount;document.getElementById('time').textContent='0';document.getElementById('message').textContent=''}placeMines(){let placed=0;while(placed<this.mineCount){const r=Math.floor(Math.random()*this.rows);const c=Math.floor(Math.random()*this.cols);if(this.board[r][c]!==-1){this.board[r][c]=-1;placed++}}for(let r=0;r<this.rows;r++)for(let c=0;c<this.cols;c++){if(this.board[r][c]===-1)continue;let count=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<this.rows&&nc>=0&&nc<this.cols&&this.board[nr][nc]===-1)count++}this.board[r][c]=count}}render(){const el=document.getElementById('board');el.innerHTML='';el.style.gridTemplateColumns='repeat('+this.cols+',35px)';for(let r=0;r<this.rows;r++)for(let c=0;c<this.cols;c++){const cell=document.createElement('button');cell.className='cell';cell.dataset.r=r;cell.dataset.c=c;if(this.revealed[r][c]){cell.classList.add('revealed');if(this.board[r][c]===-1){cell.classList.add('mine');cell.textContent='💣'}else if(this.board[r][c]>0){cell.textContent=this.board[r][c];cell.dataset.n=this.board[r][c]}}else if(this.flagged[r][c]){cell.classList.add('flagged')}cell.addEventListener('click',()=>this.reveal(r,c));cell.addEventListener('contextmenu',e=>{e.preventDefault();this.toggleFlag(r,c)});let lt;cell.addEventListener('touchstart',()=>{lt=setTimeout(()=>{this.toggleFlag(r,c);lt=null},500)});cell.addEventListener('touchend',()=>{if(lt)clearTimeout(lt)});cell.addEventListener('touchmove',()=>{if(lt)clearTimeout(lt)});el.appendChild(cell)}}reveal(r,c){if(this.over||this.revealed[r][c]||this.flagged[r][c])return;if(this.firstClick){this.firstClick=false;this.running=true}this.revealed[r][c]=true;if(this.board[r][c]===-1){this.over=true;this.running=false;this.revealAll();document.getElementById('message').textContent='💥 游戏结束！';return}if(this.board[r][c]===0){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<this.rows&&nc>=0&&nc<this.cols)this.reveal(nr,nc)}}this.render();this.checkWin()}toggleFlag(r,c){if(this.over||this.revealed[r][c])return;this.flagged[r][c]=!this.flagged[r][c];const flags=this.flagged.flat().filter(f=>f).length;document.getElementById('mines').textContent=this.mineCount-flags;this.render()}revealAll(){for(let r=0;r<this.rows;r++)for(let c=0;c<this.cols;c++)this.revealed[r][c]=true;this.render()}checkWin(){let unrevealed=0;for(let r=0;r<this.rows;r++)for(let c=0;c<this.cols;c++)if(!this.revealed[r][c])unrevealed++;if(unrevealed===this.mineCount){this.over=true;this.won=true;this.running=false;document.getElementById('message').textContent='🎉 恭喜通关！用时 '+this.time+' 秒'}}}
+const ms=new Minesweeper();
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>经典游戏合集</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);min-height:100vh;color:#fff}
+.hero{text-align:center;padding:60px 20px}
+.hero h1{font-size:48px;margin-bottom:15px;background:linear-gradient(90deg,#f093fb,#f5576c,#4facfe);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:20px;color:rgba(255,255,255,0.7)}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:25px;padding:40px;max-width:1200px;margin:0 auto}
+.game-card{background:rgba(255,255,255,0.1);border-radius:20px;padding:30px;text-align:center;cursor:pointer;transition:all .3s;border:2px solid transparent;text-decoration:none;color:#fff}
+.game-card:hover{transform:translateY(-10px);border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.15)}
+.game-card .icon{font-size:64px;margin-bottom:15px}
+.game-card h3{font-size:24px;margin-bottom:10px}
+.game-card p{color:rgba(255,255,255,0.6);font-size:14px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>🎮 经典游戏合集</h1>
+  <p>重温那些年我们一起玩过的经典游戏</p>
+</div>
+<div class="games-grid">
+  <a href="spider.html" class="game-card"><div class="icon">🕷️</div><h3>蜘蛛纸牌</h3><p>经典Windows纸牌游戏</p></a>
+  <a href="freecell.html" class="game-card"><div class="icon">🃏</div><h3>空当接龙</h3><p>利用自由格移动纸牌</p></a>
+  <a href="solitaire.html" class="game-card"><div class="icon">♠️</div><h3>纸牌接龙</h3><p>最经典的纸牌游戏</p></a>
+  <a href="tetris.html" class="game-card"><div class="icon">🧱</div><h3>俄罗斯方块</h3><p>消除行得分</p></a>
+  <a href="snake.html" class="game-card"><div class="icon">🐍</div><h3>贪吃蛇</h3><p>控制蛇吃食物变长</p></a>
+  <a href="2048.html" class="game-card"><div class="icon">🔢</div><h3>2048</h3><p>滑动合并数字</p></a>
+  <a href="minesweeper.html" class="game-card"><div class="icon">💣</div><h3>扫雷</h3><p>找出所有地雷</p></a>
+</div>
+</body>
+</html>

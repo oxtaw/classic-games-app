@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>空当接龙</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#006064,#00838f);min-height:100vh}
+.main-nav{display:flex;align-items:center;justify-content:space-between;padding:15px 30px;background:rgba(0,0,0,0.3);position:sticky;top:0;z-index:100}
+.nav-brand{font-size:24px;font-weight:bold;color:#fff}
+.nav-links{display:flex;gap:10px;flex-wrap:wrap}
+.nav-links a{color:#fff;text-decoration:none;padding:8px 16px;border-radius:20px;transition:all .3s;font-size:14px}
+.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,0.2)}
+.nav-toggle{display:none;background:none;border:none;color:#fff;font-size:24px;cursor:pointer}
+.game-container{max-width:1200px;margin:0 auto;padding:20px}
+.game-header{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.3);padding:15px 25px;border-radius:10px;margin-bottom:20px;color:#fff}
+.game-controls{display:flex;align-items:center;gap:20px}
+button{background:linear-gradient(180deg,#009688,#00796b);color:#fff;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;font-size:16px}
+.stats{display:flex;gap:20px;font-size:18px}
+.board{display:flex;gap:20px;margin-bottom:20px;flex-wrap:wrap;justify-content:center}
+.free-cells,.foundations{display:flex;gap:10px}
+.tableau{display:flex;gap:12px;flex:1;justify-content:space-around;flex-wrap:wrap}
+.slot{width:80px;height:110px;border:2px dashed rgba(255,255,255,0.3);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.card{width:80px;height:110px;background:#fff;border-radius:8px;border:2px solid #333;position:relative;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;box-shadow:2px 2px 5px rgba(0,0,0,0.3)}
+.card.selected{box-shadow:0 0 0 3px #FFD700}
+.card.hearts,.card.diamonds{color:#e74c3c}
+.card.clubs,.card.spades{color:#2c3e50}
+.card-corner{display:flex;flex-direction:column;align-items:center;font-weight:bold;font-size:12px}
+.card-corner.bottom{align-self:flex-end;transform:rotate(180deg)}
+.card-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px}
+.foundation-slot{width:80px;height:110px;border:2px dashed rgba(255,255,255,0.3);border-radius:8px}
+.foundation-slot.filled{border:2px solid rgba(255,255,255,0.5)}
+.tableau-column{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tableau-column .card{margin-top:-70px}
+.tableau-column .card:first-child{margin-top:0}
+.game-over{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;justify-content:center;align-items:center;z-index:1000}
+.game-over.active{display:flex}
+.game-over-content{background:#fff;padding:40px;border-radius:15px;text-align:center}
+.game-over h2{color:#009688;margin-bottom:20px;font-size:36px}
+.game-over p{font-size:20px;margin-bottom:15px;color:#333}
+.game-over button{margin-top:20px;padding:15px 30px;font-size:18px}
+@media(max-width:768px){.nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(0,0,0,0.9);padding:20px;flex-direction:column}.nav-links a{padding:12px 20px}.nav-toggle{display:block}.main-nav{flex-wrap:wrap}.board{flex-direction:column;align-items:center}.card{width:65px;height:90px}.slot,.foundation-slot{width:65px;height:90px}}
+</style>
+</head>
+<body>
+${getNavHTML('/freecell')}
+<div class="game-container">
+<header class="game-header"><h1>🃏 空当接龙</h1><div class="game-controls"><button id="new-game-btn">新游戏</button><div class="stats"><span>步数: <span id="moves">0</span></span></div></div></header>
+<div class="board">
+<div><div class="free-cells" id="free-cells"></div><div class="foundations" id="foundations"></div></div>
+<div class="tableau" id="tableau"></div>
+</div>
+<div class="game-over" id="game-over"><div class="game-over-content"><h2>🎉 恭喜通关!</h2><p>总步数: <span id="final-moves">0</span></p><button id="play-again-btn">再来一局</button></div></div>
+</div>
+<script>
+class FreeCell{constructor(){this.freeCells=[null,null,null,null];this.foundations=[[],[],[],[]];this.tableau=Array.from({length:8},()=>[]);this.selected=null;this.moves=0;this.init()}init(){document.getElementById('new-game-btn').addEventListener('click',()=>this.newGame());document.getElementById('play-again-btn').addEventListener('click',()=>{document.getElementById('game-over').classList.remove('active');this.newGame()});this.newGame()}newGame(){this.freeCells=[null,null,null,null];this.foundations=[[],[],[],[]];this.tableau=Array.from({length:8},()=>[]);this.selected=null;this.moves=0;this.updateStats();this.dealCards();this.render()}dealCards(){const deck=[];for(const s of['hearts','diamonds','clubs','spades'])for(let i=1;i<=13;i++)deck.push({suit:s,value:i,faceUp:true});for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}for(let i=0;i<52;i++)this.tableau[i%8].push(deck[i])}render(){this.renderFreeCells();this.renderFoundations();this.renderTableau();this.updateStats()}renderFreeCells(){const el=document.getElementById('free-cells');el.innerHTML='';for(let i=0;i<4;i++){const slot=document.createElement('div');slot.className='slot';if(this.freeCells[i]){const card=this.createCard(this.freeCells[i]);card.addEventListener('click',()=>this.handleFreeCellClick(i));slot.appendChild(card)}el.appendChild(slot)}}renderFoundations(){const el=document.getElementById('foundations');el.innerHTML='';const suits=['hearts','diamonds','clubs','spades'];const sym={hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'};for(let i=0;i<4;i++){const slot=document.createElement('div');slot.className='foundation-slot'+(this.foundations[i].length>0?' filled':'');if(this.foundations[i].length>0){const card=this.createCard(this.foundations[i][this.foundations[i].length-1]);slot.appendChild(card)}else{slot.textContent=sym[suits[i]]}el.appendChild(slot)}}renderTableau(){const el=document.getElementById('tableau');el.innerHTML='';for(let i=0;i<8;i++){const col=document.createElement('div');col.className='tableau-column';col.dataset.column=i;col.addEventListener('click',e=>{if(e.target===col)this.handleColumnClick(i)});this.tableau[i].forEach((card,idx)=>{const ce=this.createCard(card);if(this.selected&&this.selected.source==='tableau'&&this.selected.col===i&&idx>=this.selected.idx)ce.classList.add('selected');ce.addEventListener('click',()=>this.handleTableauClick(i,idx));col.appendChild(ce)});el.appendChild(col)}}createCard(card){const el=document.createElement('div');const sym={hearts:'♥',diamonds:'♦',clubs:'♣',spades:'♠'}[card.suit];el.className='card '+card.suit;el.innerHTML='<div class="card-corner"><span>'+this.valName(card.value)+'</span><span>'+sym+'</span></div><div class="card-center">'+sym+'</div><div class="card-corner bottom"><span>'+this.valName(card.value)+'</span><span>'+sym+'</span></div>';return el}valName(v){return{1:'A',2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'10',11:'J',12:'Q',13:'K'}[v]}handleFreeCellClick(i){if(this.selected){if(!this.freeCells[i]&&this.selected.source==='tableau'){this.freeCells[i]=this.tableau[this.selected.col].pop();this.selected=null;this.moves++;this.render();return}this.selected=null;this.render();return}if(this.freeCells[i]){this.selected={source:'freeCell',idx:i,card:this.freeCells[i]};this.render()}}handleTableauClick(col,idx){const column=this.tableau[col];if(!this.selected){if(idx===column.length-1||this.canSelectSeq(col,idx)){this.selected={source:'tableau',col,idx};this.render()}return}if(this.selected.source==='tableau'&&this.selected.col===col){this.selected=null;this.render();return}if(this.selected.source==='freeCell'){if(this.canPlaceOn(col,null,this.selected.card)){const card=this.freeCells[this.selected.idx];this.freeCells[this.selected.idx]=null;this.tableau[col].push(card);this.selected=null;this.moves++;this.render();return}this.selected=null;this.render();return}if(this.canSelectSeq(col,idx)){this.selected={source:'tableau',col,idx};this.render();return}const card=this.tableau[this.selected.col][this.selected.idx];const tc=this.tableau[col];const topCard=tc.length>0?tc[tc.length-1]:null;if(this.canPlaceOn(col,topCard,card)){const cards=this.tableau[this.selected.col].splice(this.selected.idx);cards.forEach(c=>this.tableau[col].push(c));this.selected=null;this.moves++;this.render();return}this.selected=null;this.render()}handleColumnClick(col){if(!this.selected)return;if(this.selected.source==='freeCell'){const card=this.freeCells[this.selected.idx];if(this.tableau[col].length===0){this.freeCells[this.selected.idx]=null;this.tableau[col].push(card);this.selected=null;this.moves++;this.render()}}}canSelectSeq(col,start){const column=this.tableau[col];for(let i=start;i<column.length-1;i++){if(column[i].value<=column[i+1].value)return false;if((column[i].value+1)!==column[i+1].value)return false}return true}canPlaceOn(col,topCard,card){const column=this.tableau[col];if(column.length===0)return true;if(!topCard)return false;const isRed=card.suit==='hearts'||card.suit==='diamonds';const topRed=topCard.suit==='hearts'||topCard.suit==='diamonds';return card.value<topCard.value&&isRed!==topRed}updateStats(){document.getElementById('moves').textContent=this.moves}checkWin(){if(this.foundations.every(f=>f.length===13)){document.getElementById('final-moves').textContent=this.moves;document.getElementById('game-over').classList.add('active')}}}
+document.addEventListener('DOMContentLoaded',()=>new FreeCell());
+</script>
+</body>
+</html>

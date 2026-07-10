@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>俄罗斯方块</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#1a1a2e,#16213e);min-height:100vh;display:flex;flex-direction:column;align-items:center;color:#fff}
+.main-nav{width:100%;display:flex;align-items:center;justify-content:space-between;padding:15px 30px;background:rgba(0,0,0,0.3)}
+.nav-brand{font-size:24px;font-weight:bold}
+.nav-links{display:flex;gap:10px;flex-wrap:wrap}
+.nav-links a{color:#fff;text-decoration:none;padding:8px 16px;border-radius:20px;transition:all .3s;font-size:14px}
+.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,0.2)}
+.nav-toggle{display:none;background:none;border:none;color:#fff;font-size:24px;cursor:pointer}
+.game-wrapper{display:flex;gap:30px;margin-top:30px;align-items:flex-start}
+.board-container{position:relative}
+#board{border:3px solid #fff;background:#000}
+#overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10}
+#overlay h2{font-size:36px;margin-bottom:20px;color:#e74c3c}
+#overlay p{font-size:20px;margin-bottom:10px}
+#overlay button{margin-top:15px;padding:12px 30px;font-size:18px;background:#4CAF50;color:#fff;border:none;border-radius:8px;cursor:pointer}
+.side-panel{display:flex;flex-direction:column;gap:20px}
+.info-box{background:rgba(255,255,255,0.1);padding:20px;border-radius:10px;min-width:150px}
+.info-box h3{margin-bottom:10px;font-size:16px;color:rgba(255,255,255,0.7)}
+#next{background:#000;border-radius:5px;min-height:80px}
+.controls{display:grid;grid-template-columns:repeat(3,60px);gap:8px;margin-top:10px}
+.controls button{width:60px;height:60px;font-size:24px;background:rgba(255,255,255,0.2);border:none;border-radius:12px;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.controls button:active{background:rgba(255,255,255,0.4);transform:scale(0.95)}
+@media(max-width:768px){.game-wrapper{flex-direction:column;align-items:center}.nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(0,0,0,0.9);padding:20px;flex-direction:column}.nav-links a{padding:12px 20px}.nav-toggle{display:block}#board{width:250px;height:500px}}
+</style>
+</head>
+<body>
+${getNavHTML('/tetris')}
+<h1 style="margin-top:20px">🧱 俄罗斯方块</h1>
+<div class="game-wrapper">
+<div class="board-container"><canvas id="board" width="300" height="600"></canvas><div id="overlay"><h2 id="game-title">开始游戏</h2><p>分数: <span id="score">0</span></p><button id="start-btn">开始</button></div></div>
+<div class="side-panel"><div class="info-box"><h3>下一个</h3><canvas id="next" width="120" height="120"></canvas></div><div class="info-box"><h3>操作</h3><div class="controls"><div></div><button onclick="game.rotate()">↻</button><div></div><button onclick="game.left()">←</button><button onclick="game.drop()">↓</button><button onclick="game.right()">→</button></div><p style="margin-top:10px;font-size:12px">← → 移动 ↑ 旋转 空格 下落</p></div></div>
+</div>
+<script>
+const COLS=10,ROWS=20,SIZE=30;const SHAPES=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]]];const COLORS=['#00f0f0','#f0f000','#a000f0','#f00000','#0000f0','#00f000','#f0a000'];
+class Tetris{constructor(){this.board=Array.from({length:ROWS},()=>Array(COLS).fill(0));this.ctx=document.getElementById('board').getContext('2d');this.nextCtx=document.getElementById('next').getContext('2d');this.score=0;this.gameOver=false;this.running=false;this.shape=null;this.x=0;this.y=0;this.next=null;document.addEventListener('keydown',e=>this.handleKey(e));document.getElementById('start-btn').addEventListener('click',()=>this.start());const bc=document.getElementById('board');let tx,ty;bc.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY});bc.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)<20&&Math.abs(dy)<20)return;if(Math.abs(dx)>Math.abs(dy)){dx>0?this.right():this.left()}else{dy>0?this.down():this.rotate()}})}start(){this.board=Array.from({length:ROWS},()=>Array(COLS).fill(0));this.score=0;this.gameOver=false;this.running=true;document.getElementById('overlay').style.display='none';this.next=this.randomShape();this.newPiece();this.loop()}randomShape(){const i=Math.floor(Math.random()*SHAPES.length);return{shape:SHAPES[i],color:COLORS[i]}}newPiece(){this.shape=this.next;this.next=this.randomShape();this.x=Math.floor((COLS-this.shape.shape[0].length)/2);this.y=0;this.drawNext();if(!this.valid(this.shape.shape,this.x,this.y)){this.gameOver=true;this.running=false;document.getElementById('overlay').style.display='flex';document.getElementById('game-title').textContent='游戏结束'}}valid(shape,px,py){for(let r=0;r<shape.length;r++)for(let c=0;c<shape[r].length;c++){if(shape[r][c]){const nx=px+c,ny=py+r;if(nx<0||nx>=COLS||ny>=ROWS)return false;if(ny>=0&&this.board[ny][nx])return false}}return true}loop(){if(!this.running)return;this.down();setTimeout(()=>this.loop(),500)}draw(){this.ctx.fillStyle='#000';this.ctx.fillRect(0,0,COLS*SIZE,ROWS*SIZE);for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(this.board[r][c]){this.ctx.fillStyle=this.board[r][c];this.ctx.fillRect(c*SIZE,r*SIZE,SIZE-1,SIZE-1)}if(this.shape){this.ctx.fillStyle=this.shape.color;this.shape.shape.forEach((row,r)=>row.forEach((v,c)=>{if(v)this.ctx.fillRect((this.x+c)*SIZE,(this.y+r)*SIZE,SIZE-1,SIZE-1)}))}document.getElementById('score').textContent=this.score}drawNext(){this.nextCtx.fillStyle='#000';this.nextCtx.fillRect(0,0,120,120);this.nextCtx.fillStyle=this.next.color;this.next.shape.forEach((row,r)=>row.forEach((v,c)=>{if(v)this.nextCtx.fillRect(20+c*25,20+r*25,23,23)}))}down(){if(!this.valid(this.shape.shape,this.x,this.y+1)){this.lock();this.newPiece();this.draw();return}this.y++;this.draw()}lock(){this.shape.shape.forEach((row,r)=>row.forEach((v,c)=>{if(v&&this.y+r>=0)this.board[this.y+r][this.x+c]=this.shape.color}));this.clearLines()}clearLines(){let cleared=0;for(let r=ROWS-1;r>=0;r--){if(this.board[r].every(v=>v)){this.board.splice(r,1);this.board.unshift(Array(COLS).fill(0));cleared++;r++}}if(cleared){this.score+=[0,100,300,500,800][cleared];this.draw()}}left(){if(this.valid(this.shape.shape,this.x-1,this.y))this.x--;this.draw()}right(){if(this.valid(this.shape.shape,this.x+1,this.y))this.x++;this.draw()}rotate(){const rotated=this.shape.shape[0].map((_,i)=>this.shape.shape.map(row=>row[i]).reverse());if(this.valid(rotated,this.x,this.y))this.shape.shape=rotated;this.draw()}drop(){while(this.valid(this.shape.shape,this.x,this.y+1))this.y++;this.lock();this.newPiece();this.draw()}handleKey(e){if(!this.running)return;switch(e.key){case'ArrowLeft':this.left();break;case'ArrowRight':this.right();break;case'ArrowDown':this.down();break;case'ArrowUp':this.rotate();break;case' ':this.drop();break}}}
+const game=new Tetris();
+</script>
+</body>
+</html>

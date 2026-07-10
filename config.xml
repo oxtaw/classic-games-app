@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.games.classic" version="1.0.0" xmlns="http://www.w3.org/ns/widgets">
+    <name>经典游戏合集</name>
+    <description>经典游戏合集 - 蜘蛛纸牌、空当接龙、俄罗斯方块、贪吃蛇、2048、扫雷</description>
+    <author>Classic Games</author>
+    <content src="index.html" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <access origin="*" />
+    <preference name="Orientation" value="default" />
+    <preference name="Fullscreen" value="true" />
+</widget>

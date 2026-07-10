@@ -1,0 +1,10 @@
+{
+  "name": "classic-games",
+  "version": "1.0.0",
+  "description": "经典游戏合集",
+  "main": "index.js",
+  "scripts": {
+    "build:android": "cordova build android",
+    "build:apk": "cordova build android --release"
+  }
+}
