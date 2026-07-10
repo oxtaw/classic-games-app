@@ -2,49 +2,41 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>经典游戏合集</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>经典游戏</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);min-height:100vh;color:#fff;overflow:hidden}
-.rotate-hint{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#1a1a2e;z-index:9999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
-.rotate-hint .icon{font-size:80px;animation:spin 2s ease-in-out infinite}
-.rotate-hint p{font-size:20px;margin-top:20px;color:rgba(255,255,255,0.8)}
-@keyframes spin{0%{transform:rotate(0deg)}50%{transform:rotate(90deg)}100%{transform:rotate(0deg)}}
-@media(max-width:600px) and (orientation:portrait){.rotate-hint{display:flex}}
-.games-container{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;padding:20px}
-.hero{text-align:center;margin-bottom:20px}
-.hero h1{font-size:32px;margin-bottom:8px;background:linear-gradient(90deg,#f093fb,#f5576c,#4facfe);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.hero p{font-size:16px;color:rgba(255,255,255,0.6)}
-.games-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:700px;width:100%}
-.game-card{background:rgba(255,255,255,0.1);border-radius:12px;padding:15px 10px;text-align:center;cursor:pointer;transition:all .2s;border:2px solid transparent;text-decoration:none;color:#fff}
-.game-card:hover{transform:translateY(-5px);border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.15)}
-.game-card .icon{font-size:36px;margin-bottom:6px}
-.game-card h3{font-size:14px;margin-bottom:4px}
-.game-card p{color:rgba(255,255,255,0.5);font-size:11px}
-@media(max-height:500px){.hero{margin-bottom:10px}.hero h1{font-size:24px}.hero p{font-size:12px}.games-grid{gap:8px}.game-card{padding:10px 6px}.game-card .icon{font-size:28px}.game-card h3{font-size:12px}.game-card p{font-size:10px}}
-@media(orientation:landscape) and (max-height:450px){.games-container{flex-direction:row;padding:10px 20px}.hero{writing-mode:vertical-rl;text-orientation:mixed;margin-bottom:0;margin-right:20px}.games-grid{grid-template-columns:repeat(4,1fr);max-height:90vh}}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #1a472a, #2e7d32);
+  height: 100vh; width: 100vw;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  color: #fff;
+}
+h1 { font-size: 36px; margin-bottom: 30px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+.game-card {
+  background: rgba(255,255,255,0.15);
+  border-radius: 16px; padding: 40px 60px;
+  text-align: center; text-decoration: none; color: #fff;
+  font-size: 24px; font-weight: bold;
+  transition: transform 0.2s, background 0.2s;
+  backdrop-filter: blur(10px);
+}
+.game-card:hover, .game-card:active {
+  transform: scale(1.05);
+  background: rgba(255,255,255,0.25);
+}
+.game-card .icon { font-size: 60px; display: block; margin-bottom: 15px; }
+.footer { margin-top: 40px; font-size: 12px; opacity: 0.5; }
 </style>
 </head>
 <body>
-<div class="rotate-hint">
-  <div class="icon">📱</div>
-  <p>请将手机横屏使用</p>
-</div>
-<div class="games-container">
-<div class="hero">
-  <h1>🎮 经典游戏</h1>
-  <p>选择一款游戏开始</p>
-</div>
-<div class="games-grid">
-  <a href="spider.html" class="game-card"><div class="icon">🕷️</div><h3>蜘蛛纸牌</h3></a>
-  <a href="freecell.html" class="game-card"><div class="icon">🃏</div><h3>空当接龙</h3></a>
-  <a href="solitaire.html" class="game-card"><div class="icon">♠️</div><h3>纸牌接龙</h3></a>
-  <a href="tetris.html" class="game-card"><div class="icon">🧱</div><h3>俄罗斯方块</h3></a>
-  <a href="snake.html" class="game-card"><div class="icon">🐍</div><h3>贪吃蛇</h3></a>
-  <a href="2048.html" class="game-card"><div class="icon">🔢</div><h3>2048</h3></a>
-  <a href="minesweeper.html" class="game-card"><div class="icon">💣</div><h3>扫雷</h3></a>
-</div>
-</div>
+  <h1>🃏 经典游戏</h1>
+  <a href="spider.html" class="game-card">
+    <span class="icon">🕷️</span>
+    蜘蛛纸牌
+  </a>
+  <div class="footer">v1.0 · 纯 HTML5 实现</div>
 </body>
 </html>
